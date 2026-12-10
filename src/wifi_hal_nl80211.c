@@ -13919,6 +13919,29 @@ static int scan_info_handler(struct nl_msg *msg, void *arg)
         scan_info_ap->rssi = rssi;
     }
 
+    if (scan_info_ap->rssi >= 0) {
+        wifi_hal_error_print("%s:%d: [SCAN] invalid rssi:%d bssid:%s freq:%d ifname:%s "
+            "signal_mbm:%s(%d) signal_unspec:%s(%u) seen_ms_ago:%s(%u) last_seen_boottime:%s(%llu) "
+            "status:%s(%u) tsf:%s(%llu) beacon_ies:%s(%d) parent_bssid:%s\n",
+            __func__, __LINE__, scan_info_ap->rssi, bssid_str, scan_info_ap->freq,
+            interface->name,
+            bss[NL80211_BSS_SIGNAL_MBM] ? "yes" : "no",
+            bss[NL80211_BSS_SIGNAL_MBM] ? (int)nla_get_u32(bss[NL80211_BSS_SIGNAL_MBM]) : 0,
+            bss[NL80211_BSS_SIGNAL_UNSPEC] ? "yes" : "no",
+            bss[NL80211_BSS_SIGNAL_UNSPEC] ? nla_get_u8(bss[NL80211_BSS_SIGNAL_UNSPEC]) : 0,
+            bss[NL80211_BSS_SEEN_MS_AGO] ? "yes" : "no",
+            bss[NL80211_BSS_SEEN_MS_AGO] ? nla_get_u32(bss[NL80211_BSS_SEEN_MS_AGO]) : 0,
+            bss[NL80211_BSS_LAST_SEEN_BOOTTIME] ? "yes" : "no",
+            bss[NL80211_BSS_LAST_SEEN_BOOTTIME] ?
+                (unsigned long long)nla_get_u64(bss[NL80211_BSS_LAST_SEEN_BOOTTIME]) : 0ULL,
+            bss[NL80211_BSS_STATUS] ? "yes" : "no",
+            bss[NL80211_BSS_STATUS] ? nla_get_u32(bss[NL80211_BSS_STATUS]) : 0,
+            bss[NL80211_BSS_TSF] ? "yes" : "no",
+            bss[NL80211_BSS_TSF] ? (unsigned long long)nla_get_u64(bss[NL80211_BSS_TSF]) : 0ULL,
+            beacon_ies ? "yes" : "no", beacon_ie_len,
+            bss[NL80211_BSS_PARENT_BSSID] ? "yes" : "no");
+    }
+
 #ifdef PROJECT_IGNITE
     wifi_hal_stats_dbg_print(" noise attribute: %p snr attribute: %p cu attribute: %p\n", bss[NL80211_BSS_NOISE], bss[NL80211_BSS_SNR], bss[NL80211_BSS_CU]);
     // - noise
